@@ -1,0 +1,125 @@
+public class Applicant {
+    private String name;
+    private String email;
+    private String phone;
+    private String qualification;
+    private int experience; // in years
+
+    public Applicant(String name, String email, String phone, String qualification, int experience) {
+        this.name = name;
+        this.email = email;
+        this.phone = phone;
+        this.qualification = qualification;
+        this.experience = experience;
+    }
+
+    @Override
+    public String toString() {
+        return "Name: " + name +
+               ", Email: " + email +
+               ", Phone: " + phone +
+               ", Qualification: " + qualification +
+               ", Experience: " + experience + " years";
+    }
+
+    public String toFileString() {
+        return name + "," + email + "," + phone + "," + qualification + "," + experience;
+    }
+}
+import java.io.*;
+import java.util.*;
+
+public class RegistrationSystem {
+    private static final String FILE_NAME = "applicants.txt";
+
+    public void registerApplicant(Scanner sc) {
+        System.out.print("Enter Name: ");
+        String name = sc.nextLine();
+
+        System.out.print("Enter Email: ");
+        String email = sc.nextLine();
+
+        System.out.print("Enter Phone: ");
+        String phone = sc.nextLine();
+
+        System.out.print("Enter Qualification: ");
+        String qualification = sc.nextLine();
+
+        System.out.print("Enter Years of Experience: ");
+        int experience = Integer.parseInt(sc.nextLine());
+
+        Applicant applicant = new Applicant(name, email, phone, qualification, experience);
+        saveApplicant(applicant);
+        System.out.println("Registration successful!\n");
+    }
+
+    private void saveApplicant(Applicant applicant) {
+        try (BufferedWriter bw = new BufferedWriter(new FileWriter(FILE_NAME, true))) {
+            bw.write(applicant.toFileString());
+            bw.newLine();
+        } catch (IOException e) {
+            System.out.println("Error saving applicant: " + e.getMessage());
+        }
+    }
+
+    public void viewApplicants() {
+        File file = new File(FILE_NAME);
+        if (!file.exists()) {
+            System.out.println("No applicants found.\n");
+            return;
+        }
+
+        try (BufferedReader br = new BufferedReader(new FileReader(FILE_NAME))) {
+            String line;
+            int count = 0;
+            while ((line = br.readLine()) != null) {
+                String[] parts = line.split(",");
+                if (parts.length == 5) {
+                    Applicant applicant = new Applicant(
+                        parts[0], parts[1], parts[2], parts[3], Integer.parseInt(parts[4])
+                    );
+                    System.out.println(applicant);
+                    count++;
+                }
+            }
+            if (count == 0) {
+                System.out.println("No applicants found.\n");
+            }
+        } catch (IOException e) {
+            System.out.println("Error reading applicants: " + e.getMessage());
+        }
+    }
+}
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        RegistrationSystem system = new RegistrationSystem();
+        Scanner sc = new Scanner(System.in);
+
+        while (true) {
+            System.out.println("=== CTS Applicant Registration ===");
+            System.out.println("1. Register Applicant");
+            System.out.println("2. View All Applicants");
+            System.out.println("3. Exit");
+            System.out.print("Enter choice: ");
+
+            String choice = sc.nextLine();
+
+            switch (choice) {
+                case "1":
+                    system.registerApplicant(sc);
+                    break;
+                case "2":
+                    system.viewApplicants();
+                    break;
+                case "3":
+                    System.out.println("Exiting...");
+                    sc.close();
+                    return;
+                default:
+                    System.out.println("Invalid choice! Try again.\n");
+            }
+        }
+    }
+}
